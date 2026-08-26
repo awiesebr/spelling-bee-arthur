@@ -280,7 +280,7 @@
     <button data-view="alpha">🔤 Alfabeto</button>
     <button data-view="cards">🃏 Cartões</button>
     <button data-view="quiz">✍️ Soletrar</button>
-    <button data-view="pronounce">🎙️ Pronúncia</button>
+    <button data-view="pronounce">🎙️ Soletrar em voz</button>
   </nav>
 
   <!-- HOME -->
@@ -365,20 +365,23 @@
 
   <!-- PRONUNCIATION -->
   <section class="view" id="view-pronounce">
-    <h2>Pronúncia com correção</h2>
-    <p class="section-note">Ouça o modelo, aperte o microfone e fale a palavra em inglês. O app escuta e diz se entendeu certo.</p>
+    <h2>Soletração falada</h2>
+    <p class="section-note">Ouça a palavra, depois fale as letras em voz alta em inglês &mdash; do jeito que se soletra num campeonato de verdade (ex: "S... Q... U... A... R... E"). O app escuta e corrige letra por letra.</p>
     <div id="pronUnsupported" class="pron-unsupported" style="display:none;"></div>
     <div id="pronBody">
       <div class="chiprow" id="pronUnitChips"></div>
       <div class="quiz-box">
         <div class="quiz-emoji" id="pronEmoji">🐝</div>
-        <div class="pron-word" id="pronWord"></div>
         <div class="quiz-meta" id="pronMeta"></div>
-        <button class="btn btn-honey" id="pronListen">🔊 Ouvir modelo</button>
-        <div class="mic-wrap">
-          <button class="mic-btn" id="pronMic" aria-label="Falar a palavra">🎙️</button>
+        <div class="card-actions" style="margin-bottom:4px;">
+          <button class="btn btn-honey" id="pronListen">🔊 Ouvir palavra</button>
+          <button class="btn btn-ghost" id="pronListenSpelled">🔤 Ouvir soletrado</button>
         </div>
-        <div class="mic-state" id="pronState">toque no microfone e fale a palavra</div>
+        <div class="mic-wrap">
+          <button class="mic-btn" id="pronMic" aria-label="Soletrar em voz alta">🎙️</button>
+        </div>
+        <div class="mic-state" id="pronState">toque no microfone e soletre a palavra, letra por letra</div>
+        <div class="quiz-tiles" id="pronTiles"></div>
         <div id="pronHeard"></div>
         <div class="quiz-actions">
           <button class="btn btn-ghost" id="pronSkip">⏭️ Pular</button>
@@ -742,7 +745,7 @@
     if(!quizLocked) document.getElementById("quizInput").focus();
   });
 
-  /* ---------- pronunciation ---------- */
+  /* ---------- spelling-by-voice ---------- */
   var RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   var recognitionSupported = !!RecognitionCtor;
   var secureEnough = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
@@ -752,42 +755,111 @@
   var pronScore = {correct:0, seen:0};
   var recognizer = null;
 
+  var LETTER_TOKENS = {
+    "a":"A","ay":"A","eh":"A",
+    "b":"B","bee":"B","be":"B",
+    "c":"C","sea":"C","see":"C","si":"C",
+    "d":"D","dee":"D",
+    "e":"E",
+    "f":"F","ef":"F","eff":"F",
+    "g":"G","gee":"G","jee":"G",
+    "h":"H","aitch":"H","h8":"H",
+    "i":"I","eye":"I","ai":"I",
+    "j":"J","jay":"J",
+    "k":"K","kay":"K",
+    "l":"L","el":"L","ell":"L",
+    "m":"M","em":"M","hem":"M",
+    "n":"N","en":"N",
+    "o":"O","oh":"O",
+    "p":"P","pee":"P",
+    "q":"Q","cue":"Q","queue":"Q","kyu":"Q",
+    "r":"R","are":"R","ar":"R",
+    "s":"S","es":"S","ess":"S",
+    "t":"T","tee":"T","ti":"T",
+    "u":"U","you":"U","yu":"U","ew":"U",
+    "v":"V","vee":"V",
+    "w":"W",
+    "x":"X","ex":"X","ecks":"X",
+    "y":"Y","why":"Y",
+    "z":"Z","zee":"Z","zed":"Z"
+  };
+
   function normalizeSpeech(s){
-    return (s || "").toLowerCase().replace(/[^a-z\s]/g, "").trim();
+    return (s || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function transcriptToLetters(transcript){
+    var t = " " + (transcript || "").toLowerCase() + " ";
+    t = t.replace(/double\s*-?\s*u\b/g, " w ").replace(/double\s*-?\s*you\b/g, " w ");
+    var tokens = normalizeSpeech(t).split(" ").filter(Boolean);
+    var letters = [];
+    tokens.forEach(function(tok){
+      if(tok.length === 1){ letters.push(tok.toUpperCase()); return; }
+      if(LETTER_TOKENS[tok]){ letters.push(LETTER_TOKENS[tok]); return; }
+    });
+    return letters;
+  }
+
+  function scoreAttempt(transcript, targetLetters){
+    var spoken = transcriptToLetters(transcript);
+    var flat = normalizeSpeech(transcript).replace(/\s+/g, "");
+    var flatMatch = flat === targetLetters.join("").toLowerCase();
+    if(flatMatch) spoken = targetLetters.slice();
+    var hits = 0;
+    for(var i = 0; i < targetLetters.length; i++){
+      if(spoken[i] && spoken[i] === targetLetters[i]) hits++;
+    }
+    return {spoken: spoken, hits: hits, exact: hits === targetLetters.length && spoken.length === targetLetters.length};
   }
 
   function pronPool(){
     return pronUnit === "all" ? WORDS.slice() : WORDS.filter(function(w){ return w.unit === pronUnit; });
   }
 
+  function renderPronTiles(spoken, targetLetters){
+    var wrap = document.getElementById("pronTiles");
+    wrap.innerHTML = "";
+    targetLetters.forEach(function(letter, i){
+      var t = document.createElement("div");
+      t.className = "qtile";
+      if(spoken){
+        var got = spoken[i];
+        t.textContent = got || "·";
+        t.classList.add(got && got === letter ? "correct" : "wrong");
+      }
+      wrap.appendChild(t);
+    });
+  }
+
   function newPronRound(){
     var pool = pronPool();
     pronWord = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
     document.getElementById("pronHeard").innerHTML = "";
-    document.getElementById("pronState").textContent = "toque no microfone e fale a palavra";
+    document.getElementById("pronState").textContent = "toque no microfone e soletre a palavra, letra por letra";
     document.getElementById("pronNext").style.display = "none";
     if(!pronWord){
       document.getElementById("pronEmoji").textContent = "🐝";
-      document.getElementById("pronWord").textContent = "";
       document.getElementById("pronMeta").textContent = "nenhuma palavra nesta unidade";
+      document.getElementById("pronTiles").innerHTML = "";
       return;
     }
     document.getElementById("pronEmoji").textContent = pronWord.emoji;
-    document.getElementById("pronWord").textContent = pronWord.word;
-    document.getElementById("pronMeta").textContent = "Favo " + pronWord.unit + " · " + UNITS[pronWord.unit-1].label;
+    document.getElementById("pronMeta").textContent =
+      pronWord.word.length + " letras · Favo " + pronWord.unit + " · " + UNITS[pronWord.unit-1].label;
+    renderPronTiles(null, pronWord.word.toUpperCase().split(""));
   }
 
   function setupRecognition(){
     if(!recognitionSupported) return;
     recognizer = new RecognitionCtor();
     recognizer.lang = "en-US";
-    recognizer.maxAlternatives = 4;
+    recognizer.maxAlternatives = 5;
     recognizer.interimResults = false;
 
     recognizer.onstart = function(){
       pronListening = true;
       document.getElementById("pronMic").classList.add("listening");
-      document.getElementById("pronState").textContent = "🔴 ouvindo... fale agora";
+      document.getElementById("pronState").textContent = "🔴 ouvindo... soletre agora";
     };
     recognizer.onend = function(){
       pronListening = false;
@@ -800,34 +872,37 @@
       if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
         msg = "O navegador bloqueou o microfone. Permita o acesso ao microfone para este site e tente de novo.";
       } else if(ev.error === "no-speech"){
-        msg = "Não ouvi nada. Toque no microfone e fale bem perto.";
+        msg = "Não ouvi nada. Toque no microfone e fale bem perto, uma letra de cada vez.";
       }
       document.getElementById("pronState").textContent = msg;
     };
     recognizer.onresult = function(ev){
       if(!pronWord) return;
-      var alts = [];
-      for(var i=0;i<ev.results[0].length;i++){ alts.push(normalizeSpeech(ev.results[0][i].transcript)); }
-      var target = normalizeSpeech(pronWord.word);
-      var heard = alts[0] || "";
-      var ok = alts.some(function(a){
-        return a === target || (" " + a + " ").indexOf(" " + target + " ") !== -1;
-      });
+      var targetLetters = pronWord.word.toUpperCase().split("");
+      var best = null;
+      for(var i = 0; i < ev.results[0].length; i++){
+        var attempt = scoreAttempt(ev.results[0][i].transcript, targetLetters);
+        attempt.raw = ev.results[0][i].transcript;
+        if(!best || attempt.hits > best.hits || (attempt.exact && !best.exact)){ best = attempt; }
+      }
 
       pronScore.seen++;
       var box = document.getElementById("pronHeard");
-      if(ok){
+      renderPronTiles(best.spoken, targetLetters);
+      if(best.exact){
         pronScore.correct++;
         box.className = "heard-box ok";
-        box.innerHTML = "🎉 Muito bem! Você disse <b>\"" + heard + "\"</b> — igualzinho a <b>" + pronWord.word + "</b>.";
-        document.getElementById("pronState").textContent = "acertou a pronúncia!";
+        box.innerHTML = "🎉 Isso aí! Você soletrou <b>" + pronWord.word + "</b> certinho.";
+        document.getElementById("pronState").textContent = "soletração perfeita!";
         progress[pronWord.word] = progress[pronWord.word] || {};
         progress[pronWord.word].pronounced = true;
         saveProgress();
       } else {
         box.className = "heard-box no";
-        box.innerHTML = "Entendi <b>\"" + heard + "\"</b>, mas a palavra é <b>" + pronWord.word + "</b>. Ouça o modelo e tente de novo.";
-        document.getElementById("pronState").textContent = "quase lá — tenta mais uma vez";
+        var heardTxt = best.spoken.length ? best.spoken.join("-") : "(não entendi as letras)";
+        box.innerHTML = "Entendi <b>" + heardTxt + "</b>. A soletração certa é <b>" +
+          targetLetters.join("-") + "</b>. Ouça soletrado e tenta de novo.";
+        document.getElementById("pronState").textContent = "quase lá — " + best.hits + "/" + targetLetters.length + " letras certas";
       }
       document.getElementById("pronCorrect").textContent = pronScore.correct;
       document.getElementById("pronSeen").textContent = pronScore.seen;
@@ -845,6 +920,9 @@
   document.getElementById("pronListen").addEventListener("click", function(){
     if(pronWord) speak(pronWord.word, "en-US", 0.75);
   });
+  document.getElementById("pronListenSpelled").addEventListener("click", function(){
+    if(pronWord) speakSequence(pronWord.word.toLowerCase().split(""), 260);
+  });
   document.getElementById("pronSkip").addEventListener("click", newPronRound);
   document.getElementById("pronNext").addEventListener("click", newPronRound);
 
@@ -860,7 +938,7 @@
     document.getElementById("pronBody").style.display = "none";
     document.getElementById("pronUnsupported").style.display = "block";
     document.getElementById("pronUnsupported").textContent =
-      "Este navegador não tem reconhecimento de voz disponível. Abra a Colmeia no Chrome, Edge ou Safari recente para usar a correção de pronúncia.";
+      "Este navegador não tem reconhecimento de voz disponível. Abra a Colmeia no Chrome, Edge ou Safari recente para usar a correção da soletração falada.";
   }
   if(recognitionSupported && !secureEnough){
     document.getElementById("pronMic").disabled = true;
@@ -889,7 +967,7 @@
   newQuizRound();
 
   if(!canSpeak){
-    document.querySelectorAll("#speakWord, #spellWord, #quizSpeak, #pronListen").forEach(function(b){
+    document.querySelectorAll("#speakWord, #spellWord, #quizSpeak, #pronListen, #pronListenSpelled").forEach(function(b){
       b.title = "Áudio não disponível neste navegador — use as dicas de pronúncia escritas.";
     });
   }
