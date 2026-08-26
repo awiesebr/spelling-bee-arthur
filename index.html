@@ -1,0 +1,897 @@
+<meta charset="UTF-8">
+<title>Colmeia do Arthur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --bg:#FFF8E7; --surface:#FFFDF7; --surface-2:#FFF1D3;
+    --ink:#3A2A12; --ink-soft:#7A6440; --ink-faint:#B39F76;
+    --honey:#F2A93C; --honey-deep:#C9781A; --honey-ghost:#FCE4B2;
+    --comb-line:#E8C77A;
+    --leaf:#4C8358; --leaf-soft:#DCEDDE;
+    --berry:#C1543A; --berry-soft:#F6DCD3;
+    --shadow: 0 10px 30px -12px rgba(58,42,18,.35);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1B140D; --surface:#241C12; --surface-2:#2E2416;
+      --ink:#F5E9D0; --ink-soft:#CBB388; --ink-faint:#7C6A4A;
+      --honey:#F5B84D; --honey-deep:#E39A28; --honey-ghost:#3C2E17;
+      --comb-line:#4A3B22;
+      --leaf:#7FB37D; --leaf-soft:#233326;
+      --berry:#E08669; --berry-soft:#3A241D;
+      --shadow: 0 10px 34px -10px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1B140D; --surface:#241C12; --surface-2:#2E2416;
+    --ink:#F5E9D0; --ink-soft:#CBB388; --ink-faint:#7C6A4A;
+    --honey:#F5B84D; --honey-deep:#E39A28; --honey-ghost:#3C2E17;
+    --comb-line:#4A3B22;
+    --leaf:#7FB37D; --leaf-soft:#233326;
+    --berry:#E08669; --berry-soft:#3A241D;
+    --shadow: 0 10px 34px -10px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Nunito',system-ui,sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--comb-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  h1,h2,h3,.display{ font-family:'Fredoka',system-ui,sans-serif; text-wrap:balance; }
+  .mono{ font-family:'Space Mono',monospace; }
+  button{ font-family:inherit; }
+  ::selection{ background:var(--honey); color:#2a1c08; }
+  :focus-visible{ outline:3px solid var(--honey-deep); outline-offset:2px; border-radius:6px; }
+
+  .app{ max-width:920px; margin:0 auto; padding:20px 18px 90px; }
+
+  /* ---------- header ---------- */
+  .topbar{ display:flex; align-items:center; gap:14px; padding:6px 2px 18px; }
+  .bee-badge{
+    width:52px; height:52px; border-radius:50%; background:var(--honey);
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    box-shadow: var(--shadow); flex:none;
+  }
+  .topbar h1{ font-size:1.5rem; margin:0; line-height:1.1; }
+  .topbar p{ margin:2px 0 0; color:var(--ink-soft); font-size:.85rem; font-weight:600; }
+
+  .stat-strip{
+    display:flex; gap:10px; margin-left:auto;
+  }
+  .stat-pill{
+    background:var(--surface); border:1px solid var(--comb-line); border-radius:999px;
+    padding:8px 14px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-pill b{ display:block; font-family:'Fredoka'; font-size:1.05rem; color:var(--honey-deep); }
+  .stat-pill span{ font-size:.62rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+
+  /* ---------- nav ---------- */
+  nav.tabs{
+    display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap;
+  }
+  nav.tabs button{
+    border:2px solid var(--comb-line); background:var(--surface); color:var(--ink-soft);
+    padding:9px 16px; border-radius:999px; font-weight:800; font-size:.88rem; cursor:pointer;
+    transition:transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  nav.tabs button:hover{ transform:translateY(-1px); }
+  nav.tabs button.active{ background:var(--honey); border-color:var(--honey-deep); color:#2a1c08; }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  /* ---------- home / hive ---------- */
+  .hive-intro{
+    background:var(--surface); border:1px solid var(--comb-line); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow); margin-bottom:26px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .hive-intro .ring{ position:relative; width:74px; height:74px; flex:none; }
+  .hive-intro svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .hive-intro .ring b{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka'; font-size:1rem; color:var(--honey-deep);
+  }
+  .hive-intro .msg{ flex:1; min-width:200px; }
+  .hive-intro .msg strong{ font-family:'Fredoka'; font-size:1.05rem; }
+  .hive-intro .msg p{ margin:4px 0 0; color:var(--ink-soft); font-size:.88rem; }
+
+  .honeycomb{ display:flex; flex-direction:column; align-items:center; }
+  .comb-row{ display:flex; }
+  .comb-row.offset{ margin-top:-34px; }
+  .hex{
+    position:relative; width:172px; height:150px; margin:0 3px;
+    clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0% 50%);
+    background:linear-gradient(155deg, var(--surface), var(--surface-2));
+    border:none; cursor:pointer; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .18s ease, filter .18s ease;
+  }
+  .hex:hover{ transform:translateY(-4px) scale(1.03); filter:brightness(1.03); }
+  .hex-inner{ text-align:center; padding:0 22px; }
+  .hex-inner .icon{ font-size:1.7rem; display:block; }
+  .hex-inner .num{
+    font-family:'Space Mono'; font-size:.68rem; color:var(--honey-deep); font-weight:700;
+    letter-spacing:.05em; text-transform:uppercase;
+  }
+  .hex-inner .label{ font-family:'Fredoka'; font-size:.86rem; margin:2px 0 6px; line-height:1.1; }
+  .hex-bar{ width:76px; height:6px; border-radius:4px; background:var(--comb-line); margin:0 auto; overflow:hidden; }
+  .hex-bar i{ display:block; height:100%; background:var(--leaf); border-radius:4px; }
+  .hex-count{ font-size:.62rem; color:var(--ink-soft); margin-top:4px; font-weight:700; }
+
+  /* ---------- alphabet ---------- */
+  .alpha-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:10px;
+  }
+  .alpha-tile{
+    background:var(--surface); border:1px solid var(--comb-line); border-radius:12px;
+    padding:10px 4px 8px; text-align:center; cursor:pointer; box-shadow:var(--shadow);
+    transition:transform .12s ease, background .12s ease;
+  }
+  .alpha-tile:hover{ transform:translateY(-2px); background:var(--honey-ghost); }
+  .alpha-tile.playing{ background:var(--honey); }
+  .alpha-tile .L{ font-family:'Fredoka'; font-size:1.3rem; display:block; }
+  .alpha-tile .p{ font-family:'Space Mono'; font-size:.68rem; color:var(--ink-soft); }
+  .section-note{ color:var(--ink-soft); font-size:.85rem; margin:0 0 14px; }
+
+  /* ---------- flashcards ---------- */
+  .chiprow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .chip{
+    border:2px solid var(--comb-line); background:var(--surface); color:var(--ink-soft);
+    padding:6px 13px; border-radius:999px; font-weight:800; font-size:.78rem; cursor:pointer;
+  }
+  .chip.active{ background:var(--leaf); border-color:var(--leaf); color:#0d1f11; }
+
+  .deck-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .deck-head .pos{ color:var(--ink-soft); font-weight:700; font-size:.85rem; }
+
+  .card-stage{ display:flex; align-items:center; justify-content:center; gap:14px; }
+  .nav-btn{
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--comb-line);
+    background:var(--surface); font-size:1.1rem; cursor:pointer; flex:none; box-shadow:var(--shadow);
+    color: var(--ink);
+  }
+  .card-wrap{ perspective:1400px; width:100%; max-width:420px; height:280px; }
+  .card{
+    position:relative; width:100%; height:100%; transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.22,.61,.36,1); cursor:pointer;
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:20px;
+    border:1px solid var(--comb-line); box-shadow:var(--shadow);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:18px; text-align:center;
+  }
+  .face.front{ background:linear-gradient(160deg, var(--surface), var(--surface-2)); }
+  .face.back{ background:var(--surface); transform:rotateY(180deg); gap:10px; overflow:auto; }
+  .face .emoji{ font-size:3.6rem; }
+  .face .hint{ margin-top:10px; color:var(--ink-faint); font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  .face .unit-tag{ position:absolute; top:12px; left:16px; font-size:.68rem; font-weight:800; color:var(--honey-deep); text-transform:uppercase; letter-spacing:.05em; }
+  .star-btn{ position:absolute; top:8px; right:12px; background:none; border:none; font-size:1.3rem; cursor:pointer; line-height:1; }
+
+  .letter-row{ display:flex; gap:4px; flex-wrap:wrap; justify-content:center; }
+  .letter-tile{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:34px; height:38px; clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0% 50%);
+    background:var(--honey-ghost); font-family:'Fredoka'; font-weight:700; font-size:1rem;
+  }
+  .letter-tile small{ font-family:'Space Mono'; font-size:.5rem; color:var(--ink-soft); font-weight:400; }
+
+  .card-actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .btn{
+    border:none; border-radius:12px; padding:9px 14px; font-weight:800; font-size:.82rem;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-honey{ background:var(--honey); color:#2a1c08; }
+  .btn-ghost{ background:var(--surface-2); color:var(--ink); border:1px solid var(--comb-line); }
+  .btn:active{ transform:scale(.97); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  /* ---------- quiz ---------- */
+  .quiz-box{
+    background:var(--surface); border:1px solid var(--comb-line); border-radius:var(--radius);
+    padding:26px 20px; box-shadow:var(--shadow); text-align:center; max-width:480px; margin:0 auto;
+  }
+  .quiz-emoji{ font-size:4rem; }
+  .quiz-meta{ color:var(--ink-soft); font-size:.8rem; font-weight:700; margin:4px 0 18px; }
+  .quiz-tiles{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:16px 0; min-height:56px; }
+  .qtile{
+    width:38px; height:44px; clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0% 50%);
+    background:var(--surface-2); border:1px solid var(--comb-line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka'; font-weight:700; font-size:1.15rem; color:var(--ink);
+  }
+  .qtile.correct{ background:var(--leaf-soft); color:var(--leaf); }
+  .qtile.wrong{ background:var(--berry-soft); color:var(--berry); }
+  #quizInput{
+    position:absolute; opacity:0; pointer-events:none;
+  }
+  .quiz-actions{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+  .quiz-feedback{ min-height:26px; font-weight:800; margin-top:8px; }
+  .quiz-feedback.ok{ color:var(--leaf); }
+  .quiz-feedback.no{ color:var(--berry); }
+  .quiz-score{ display:flex; gap:18px; justify-content:center; margin-top:18px; }
+  .quiz-score div b{ display:block; font-family:'Fredoka'; font-size:1.2rem; }
+  .quiz-score div span{ font-size:.65rem; text-transform:uppercase; color:var(--ink-soft); font-weight:700; }
+  .shake{ animation:shake .4s; }
+  @keyframes shake{ 10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(4px);} 30%,50%,70%{transform:translateX(-8px);} 40%,60%{transform:translateX(8px);} }
+
+  /* ---------- pronunciation ---------- */
+  .mic-wrap{ display:flex; justify-content:center; margin:18px 0; }
+  .mic-btn{
+    width:88px; height:88px; border-radius:50%; border:3px solid var(--honey-deep);
+    background:var(--honey); color:#2a1c08; font-size:2.1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .mic-btn:hover{ transform:scale(1.05); }
+  .mic-btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .mic-btn.listening{ animation:pulse 1.1s ease-in-out infinite; background:var(--berry); border-color:var(--berry); }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(193,84,58,.5); }
+    70%{ box-shadow:0 0 0 18px rgba(193,84,58,0); }
+    100%{ box-shadow:0 0 0 0 rgba(193,84,58,0); }
+  }
+  .mic-state{ text-align:center; font-weight:700; color:var(--ink-soft); font-size:.85rem; min-height:20px; }
+  .heard-box{
+    background:var(--surface-2); border:1px solid var(--comb-line); border-radius:12px;
+    padding:12px 16px; margin-top:12px; font-size:.9rem;
+  }
+  .heard-box b{ font-family:'Fredoka'; }
+  .heard-box.ok{ background:var(--leaf-soft); border-color:var(--leaf); color:var(--leaf); }
+  .heard-box.no{ background:var(--berry-soft); border-color:var(--berry); color:var(--berry); }
+  .pron-word{ font-family:'Fredoka'; font-size:1.4rem; margin-top:6px; }
+  .pron-unsupported{
+    background:var(--berry-soft); border:1px solid var(--berry); color:var(--berry);
+    border-radius:12px; padding:14px 16px; font-weight:700; font-size:.88rem; text-align:center;
+  }
+  @media (prefers-reduced-motion:reduce){ *{ animation-duration:.001s !important; transition-duration:.001s !important; } }
+
+  @media (max-width:520px){
+    .hex{ width:140px; height:122px; }
+    .hex-inner{ padding:0 14px; }
+    .comb-row.offset{ margin-top:-27px; }
+  }
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="bee-badge">🐝</div>
+    <div>
+      <h1>Colmeia do Arthur</h1>
+      <p>Treino de soletração &mdash; Spelling Bee 2026</p>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-pill"><b id="statMastered">0</b><span>Dominadas</span></div>
+      <div class="stat-pill"><b id="statTotal">0</b><span>Palavras</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-view="home" class="active">🍯 Colmeia</button>
+    <button data-view="alpha">🔤 Alfabeto</button>
+    <button data-view="cards">🃏 Cartões</button>
+    <button data-view="quiz">✍️ Soletrar</button>
+    <button data-view="pronounce">🎙️ Pronúncia</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hive-intro">
+      <div class="ring">
+        <svg viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--comb-line)" stroke-width="8"/>
+          <circle id="ringFill" cx="40" cy="40" r="34" fill="none" stroke="var(--honey)" stroke-width="8" stroke-linecap="round" stroke-dasharray="214" stroke-dashoffset="214"/>
+        </svg>
+        <b id="ringPct">0%</b>
+      </div>
+      <div class="msg">
+        <strong>Oi, Arthur! Pronto pra explorar a colmeia?</strong>
+        <p>Cada favo é uma unidade cheia de palavras. Toque num favo para praticar as palavras dele com cartões e o jogo de soletrar.</p>
+      </div>
+    </div>
+    <div class="honeycomb" id="hive"></div>
+  </section>
+
+  <!-- ALPHABET -->
+  <section class="view" id="view-alpha">
+    <h2>O alfabeto em inglês</h2>
+    <p class="section-note">Toque numa letra para ouvir como ela soa em inglês. A pronúncia em português embaixo é só uma pista &mdash; o som de verdade é o que você ouve.</p>
+    <div class="alpha-grid" id="alphaGrid"></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="view" id="view-cards">
+    <h2>Cartões de estudo</h2>
+    <div class="chiprow" id="unitChips"></div>
+    <div class="deck-head">
+      <span class="pos" id="deckPos">1 / 1</span>
+      <span class="pos" id="deckUnitLabel"></span>
+    </div>
+    <div class="card-stage">
+      <button class="nav-btn" id="prevCard" aria-label="Palavra anterior">←</button>
+      <div class="card-wrap">
+        <div class="card" id="flashcard">
+          <div class="face front">
+            <span class="unit-tag" id="frontUnitTag"></span>
+            <button class="star-btn" id="starBtn" title="Marcar como dominada">☆</button>
+            <span class="emoji" id="cardEmoji">🐝</span>
+            <span class="hint">toque para soletrar</span>
+          </div>
+          <div class="face back">
+            <div class="letter-row" id="letterRow"></div>
+            <div class="card-actions">
+              <button class="btn btn-honey" id="speakWord">🔊 Ouvir palavra</button>
+              <button class="btn btn-ghost" id="spellWord">🔤 Letra por letra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="nav-btn" id="nextCard" aria-label="Próxima palavra">→</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="view-quiz">
+    <h2>Jogo de soletrar</h2>
+    <div class="chiprow" id="quizUnitChips"></div>
+    <div class="quiz-box">
+      <div class="quiz-emoji" id="quizEmoji">🐝</div>
+      <div class="quiz-meta" id="quizMeta">toque no alto-falante para ouvir a palavra</div>
+      <button class="btn btn-honey" id="quizSpeak">🔊 Ouvir de novo</button>
+      <div class="quiz-tiles" id="quizTiles"></div>
+      <input id="quizInput" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-ghost" id="quizHint">💡 Dica</button>
+        <button class="btn btn-ghost" id="quizSkip">⏭️ Pular</button>
+        <button class="btn btn-honey" id="quizNext" style="display:none;">Próxima ➜</button>
+      </div>
+      <div class="quiz-score">
+        <div><b id="scoreStreak">0</b><span>Seguidas</span></div>
+        <div><b id="scoreCorrect">0</b><span>Acertos</span></div>
+        <div><b id="scoreSeen">0</b><span>Tentadas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRONUNCIATION -->
+  <section class="view" id="view-pronounce">
+    <h2>Pronúncia com correção</h2>
+    <p class="section-note">Ouça o modelo, aperte o microfone e fale a palavra em inglês. O app escuta e diz se entendeu certo.</p>
+    <div id="pronUnsupported" class="pron-unsupported" style="display:none;"></div>
+    <div id="pronBody">
+      <div class="chiprow" id="pronUnitChips"></div>
+      <div class="quiz-box">
+        <div class="quiz-emoji" id="pronEmoji">🐝</div>
+        <div class="pron-word" id="pronWord"></div>
+        <div class="quiz-meta" id="pronMeta"></div>
+        <button class="btn btn-honey" id="pronListen">🔊 Ouvir modelo</button>
+        <div class="mic-wrap">
+          <button class="mic-btn" id="pronMic" aria-label="Falar a palavra">🎙️</button>
+        </div>
+        <div class="mic-state" id="pronState">toque no microfone e fale a palavra</div>
+        <div id="pronHeard"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-ghost" id="pronSkip">⏭️ Pular</button>
+          <button class="btn btn-honey" id="pronNext" style="display:none;">Próxima ➜</button>
+        </div>
+        <div class="quiz-score">
+          <div><b id="pronCorrect">0</b><span>Acertos</span></div>
+          <div><b id="pronSeen">0</b><span>Tentadas</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var UNITS = [
+    {id:1, label:"Corpo", icon:"🧍"},
+    {id:2, label:"Em casa", icon:"🏠"},
+    {id:3, label:"Dias & tempo", icon:"📅"},
+    {id:4, label:"Comida", icon:"🍽️"},
+    {id:5, label:"Na cidade", icon:"🏙️"},
+    {id:6, label:"Profissões", icon:"👩‍⚕️"},
+    {id:7, label:"Animais", icon:"🦁"},
+    {id:8, label:"Natureza", icon:"🏞️"}
+  ];
+
+  var WORDS = [
+    ["back",1,"🔙"],["neck",1,"🦒"],["finger",1,"👆"],["toe",1,"🦶"],
+    ["shoulder",1,"🤷"],["straight",1,"📏"],["blond",1,"👱"],["moustache",1,"🥸"],["beard",1,"🧔"],
+    ["fan",2,"🪭"],["floor",2,"🧱"],["lift",2,"🛗"],["basement",2,"🏚️"],
+    ["upstairs",2,"⬆️"],["internet",2,"🌐"],["downstairs",2,"⬇️"],["elevator",2,"🛗"],
+    ["week",3,"📅"],["Sunday",3,"☀️"],["Monday",3,"🌙"],["dance",3,"💃"],
+    ["yesterday",3,"⏪"],["Saturday",3,"🎉"],["holiday",3,"🏖️"],["Wednesday",3,"🐫"],["Thursday",3,"⚡"],
+    ["tea",4,"🍵"],["cup",4,"🥤"],["pizza",4,"🍕"],["sandwich",4,"🥪"],
+    ["vegetable",4,"🥦"],["bottle",4,"🍾"],["chopsticks",4,"🥢"],["thirsty",4,"💧"],
+    ["bank",5,"🏦"],["map",5,"🗺️"],["library",5,"📚"],["opposite",5,"🔄"],["supermarket",5,"🛒"],["square",5,"🟦"],
+    ["doctor",6,"👨‍⚕️"],["nurse",6,"👩‍⚕️"],["fisherman",6,"🎣"],["firewoman",6,"👩‍🚒"],["hospital",6,"🏥"],
+    ["lion",7,"🦁"],["kangaroo",7,"🦘"],["butterfly",7,"🦋"],["dinosaur",7,"🦖"],["octopus",7,"🐙"],["extinct",7,"🦴"],
+    ["river",8,"🏞️"],["village",8,"🏘️"],["mountain",8,"⛰️"],["countryside",8,"🌾"],["waterfall",8,"💦"],["island",8,"🏝️"],["leaves",8,"🍃"]
+  ].map(function(w){ return {word:w[0], unit:w[1], emoji:w[2]}; });
+
+  var ALPHA = [
+    ["A","ei"],["B","bi"],["C","si"],["D","di"],["E","i"],["F","éf"],["G","dgi"],["H","eitch"],
+    ["I","ái"],["J","djêi"],["K","kêi"],["L","él"],["M","êm"],["N","ên"],["O","ôu"],["P","pí"],
+    ["Q","quiú"],["R","ár"],["S","és"],["T","tí"],["U","íu"],["V","ví"],["W","dâbâiu"],
+    ["X","ékís"],["Y","uái"],["Z","zí"]
+  ];
+
+  var STORE_KEY = "colmeia-arthur-progress-v1";
+  var progress = {};
+  try{ progress = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ progress = {}; }
+  function saveProgress(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }catch(e){} }
+  function isMastered(w){ return !!(progress[w] && progress[w].mastered); }
+
+  var canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  function speak(text, lang, rate){
+    if(!canSpeak) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang || "en-US";
+      u.rate = rate || 0.85;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function speakSequence(items, gapMs){
+    if(!canSpeak) return;
+    window.speechSynthesis.cancel();
+    var i = 0;
+    function next(){
+      if(i >= items.length) return;
+      var u = new SpeechSynthesisUtterance(items[i]);
+      u.lang = "en-US"; u.rate = 0.8;
+      u.onend = function(){ i++; setTimeout(next, gapMs || 120); };
+      window.speechSynthesis.speak(u);
+    }
+    next();
+  }
+
+  /* ---------- tabs ---------- */
+  var tabs = document.querySelectorAll("nav.tabs button");
+  tabs.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabs.forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  /* ---------- header stats ---------- */
+  function refreshStats(){
+    var total = WORDS.length;
+    var mastered = WORDS.filter(function(w){ return isMastered(w.word); }).length;
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statMastered").textContent = mastered;
+    var pct = total ? Math.round(mastered / total * 100) : 0;
+    document.getElementById("ringPct").textContent = pct + "%";
+    var circumference = 214;
+    document.getElementById("ringFill").style.strokeDashoffset = circumference - (circumference * pct / 100);
+  }
+
+  /* ---------- home hive ---------- */
+  function buildHive(){
+    var hive = document.getElementById("hive");
+    hive.innerHTML = "";
+    var rows = [[1,2,3],[4,5],[6,7,8]];
+    rows.forEach(function(rowIds, idx){
+      var row = document.createElement("div");
+      row.className = "comb-row" + (idx > 0 ? " offset" : "");
+      rowIds.forEach(function(id){
+        var unit = UNITS[id-1];
+        var words = WORDS.filter(function(w){ return w.unit === id; });
+        var mastered = words.filter(function(w){ return isMastered(w.word); }).length;
+        var pct = words.length ? Math.round(mastered / words.length * 100) : 0;
+        var hex = document.createElement("button");
+        hex.className = "hex";
+        hex.innerHTML =
+          '<div class="hex-inner">' +
+            '<span class="icon">' + unit.icon + '</span>' +
+            '<span class="num">Favo ' + id + '</span>' +
+            '<div class="label">' + unit.label + '</div>' +
+            '<div class="hex-bar"><i style="width:' + pct + '%"></i></div>' +
+            '<div class="hex-count">' + mastered + '/' + words.length + '</div>' +
+          '</div>';
+        hex.addEventListener("click", function(){
+          openDeck(id);
+          tabs.forEach(function(b){ b.classList.remove("active"); });
+          document.querySelector('nav.tabs button[data-view="cards"]').classList.add("active");
+          document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+          document.getElementById("view-cards").classList.add("active");
+        });
+        row.appendChild(hex);
+      });
+      hive.appendChild(row);
+    });
+  }
+
+  /* ---------- alphabet ---------- */
+  function buildAlpha(){
+    var grid = document.getElementById("alphaGrid");
+    ALPHA.forEach(function(pair){
+      var tile = document.createElement("button");
+      tile.className = "alpha-tile";
+      tile.innerHTML = '<span class="L">' + pair[0] + '</span><span class="p">' + pair[1] + '</span>';
+      tile.addEventListener("click", function(){
+        document.querySelectorAll(".alpha-tile").forEach(function(t){ t.classList.remove("playing"); });
+        tile.classList.add("playing");
+        speak(pair[0].toLowerCase(), "en-US", 0.7);
+        setTimeout(function(){ tile.classList.remove("playing"); }, 500);
+      });
+      grid.appendChild(tile);
+    });
+  }
+
+  /* ---------- flashcards ---------- */
+  var deckUnit = "all";
+  var deckIndex = 0;
+  var flipped = false;
+
+  function currentDeck(){
+    return deckUnit === "all" ? WORDS.slice() : WORDS.filter(function(w){ return w.unit === deckUnit; });
+  }
+
+  function buildUnitChips(containerId, onPick){
+    var wrap = document.getElementById(containerId);
+    wrap.innerHTML = "";
+    var allChip = document.createElement("button");
+    allChip.className = "chip active";
+    allChip.textContent = "Todas";
+    allChip.addEventListener("click", function(){ onPick("all", allChip); });
+    wrap.appendChild(allChip);
+    UNITS.forEach(function(u){
+      var c = document.createElement("button");
+      c.className = "chip";
+      c.textContent = u.id + ". " + u.label;
+      c.addEventListener("click", function(){ onPick(u.id, c); });
+      wrap.appendChild(c);
+    });
+  }
+
+  function openDeck(unitId){
+    deckUnit = unitId;
+    deckIndex = 0;
+    var chips = document.querySelectorAll("#unitChips .chip");
+    chips.forEach(function(c){ c.classList.remove("active"); });
+    var target = Array.prototype.find.call(chips, function(c){
+      return unitId === "all" ? c.textContent === "Todas" : c.textContent.indexOf(unitId + ".") === 0;
+    });
+    if(target) target.classList.add("active");
+    renderCard();
+  }
+
+  function renderCard(){
+    var deck = currentDeck();
+    if(deck.length === 0) return;
+    if(deckIndex >= deck.length) deckIndex = 0;
+    if(deckIndex < 0) deckIndex = deck.length - 1;
+    var w = deck[deckIndex];
+    flipped = false;
+    document.getElementById("flashcard").classList.remove("flipped");
+    document.getElementById("cardEmoji").textContent = w.emoji;
+    document.getElementById("frontUnitTag").textContent = "Favo " + w.unit + " · " + UNITS[w.unit-1].label;
+    document.getElementById("deckPos").textContent = (deckIndex + 1) + " / " + deck.length;
+    document.getElementById("deckUnitLabel").textContent = deckUnit === "all" ? "todas as unidades" : UNITS[deckUnit-1].label;
+    document.getElementById("starBtn").textContent = isMastered(w.word) ? "★" : "☆";
+
+    var row = document.getElementById("letterRow");
+    row.innerHTML = "";
+    w.word.split("").forEach(function(ch){
+      var up = ch.toUpperCase();
+      var pair = ALPHA.find(function(p){ return p[0] === up; });
+      var tile = document.createElement("div");
+      tile.className = "letter-tile";
+      tile.innerHTML = ch + (pair ? "<small>" + pair[1] + "</small>" : "");
+      row.appendChild(tile);
+    });
+  }
+
+  function currentCardWord(){
+    var deck = currentDeck();
+    return deck[deckIndex];
+  }
+
+  document.getElementById("flashcard").addEventListener("click", function(e){
+    if(e.target.closest("#starBtn")) return;
+    flipped = !flipped;
+    this.classList.toggle("flipped", flipped);
+  });
+  document.getElementById("starBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    var w = currentCardWord();
+    if(!w) return;
+    progress[w.word] = progress[w.word] || {};
+    progress[w.word].mastered = !progress[w.word].mastered;
+    saveProgress();
+    this.textContent = progress[w.word].mastered ? "★" : "☆";
+    refreshStats();
+    buildHive();
+  });
+  document.getElementById("nextCard").addEventListener("click", function(){ deckIndex++; renderCard(); });
+  document.getElementById("prevCard").addEventListener("click", function(){ deckIndex--; renderCard(); });
+  document.getElementById("speakWord").addEventListener("click", function(e){
+    e.stopPropagation();
+    var w = currentCardWord(); if(w) speak(w.word, "en-US", 0.8);
+  });
+  document.getElementById("spellWord").addEventListener("click", function(e){
+    e.stopPropagation();
+    var w = currentCardWord(); if(w) speakSequence(w.word.toLowerCase().split(""), 260);
+  });
+
+  /* ---------- quiz ---------- */
+  var quizUnit = "all";
+  var quizWord = null;
+  var quizTyped = "";
+  var quizLocked = false;
+  var score = {streak:0, correct:0, seen:0};
+
+  function quizPool(){
+    return quizUnit === "all" ? WORDS.slice() : WORDS.filter(function(w){ return w.unit === quizUnit; });
+  }
+
+  function pickQuizWord(){
+    var pool = quizPool();
+    if(pool.length === 0) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function renderQuizTiles(){
+    var tiles = document.getElementById("quizTiles");
+    tiles.innerHTML = "";
+    if(!quizWord) return;
+    for(var i = 0; i < quizWord.word.length; i++){
+      var t = document.createElement("div");
+      t.className = "qtile";
+      t.textContent = quizTyped[i] ? quizTyped[i] : "";
+      tiles.appendChild(t);
+    }
+  }
+
+  function newQuizRound(keepScore){
+    quizWord = pickQuizWord();
+    quizTyped = "";
+    quizLocked = false;
+    document.getElementById("quizFeedback").textContent = "";
+    document.getElementById("quizFeedback").className = "quiz-feedback";
+    document.getElementById("quizNext").style.display = "none";
+    document.getElementById("quizHint").disabled = false;
+    if(!quizWord){
+      document.getElementById("quizEmoji").textContent = "🐝";
+      document.getElementById("quizMeta").textContent = "nenhuma palavra nesta unidade";
+      renderQuizTiles();
+      return;
+    }
+    document.getElementById("quizEmoji").textContent = quizWord.emoji;
+    document.getElementById("quizMeta").textContent = quizWord.word.length + " letras — toque no alto-falante";
+    renderQuizTiles();
+    document.getElementById("quizInput").value = "";
+    document.getElementById("quizInput").focus();
+    speak(quizWord.word, "en-US", 0.8);
+  }
+
+  function checkAnswer(){
+    if(!quizWord || quizLocked) return;
+    quizLocked = true;
+    score.seen++;
+    var ok = quizTyped.toLowerCase() === quizWord.word.toLowerCase();
+    var tiles = document.querySelectorAll("#quizTiles .qtile");
+    var fb = document.getElementById("quizFeedback");
+    if(ok){
+      score.correct++; score.streak++;
+      tiles.forEach(function(t){ t.classList.add("correct"); });
+      fb.textContent = "🎉 Isso aí! " + quizWord.word;
+      fb.className = "quiz-feedback ok";
+      progress[quizWord.word] = progress[quizWord.word] || {};
+      progress[quizWord.word].streak = (progress[quizWord.word].streak || 0) + 1;
+      if(progress[quizWord.word].streak >= 2) progress[quizWord.word].mastered = true;
+      saveProgress();
+      refreshStats();
+      buildHive();
+    } else {
+      score.streak = 0;
+      tiles.forEach(function(t){ t.classList.add("wrong"); });
+      fb.innerHTML = "Quase! A palavra certa é <b>" + quizWord.word + "</b>";
+      fb.className = "quiz-feedback no";
+      document.querySelector(".quiz-box").classList.add("shake");
+      setTimeout(function(){ document.querySelector(".quiz-box").classList.remove("shake"); }, 400);
+      if(progress[quizWord.word]) progress[quizWord.word].streak = 0;
+    }
+    document.getElementById("scoreStreak").textContent = score.streak;
+    document.getElementById("scoreCorrect").textContent = score.correct;
+    document.getElementById("scoreSeen").textContent = score.seen;
+    document.getElementById("quizNext").style.display = "inline-flex";
+    document.getElementById("quizHint").disabled = true;
+  }
+
+  document.getElementById("quizInput").addEventListener("input", function(e){
+    if(!quizWord || quizLocked) { this.value = ""; return; }
+    var v = e.target.value.replace(/[^a-zA-Z]/g, "");
+    if(v.length > quizWord.word.length) v = v.slice(0, quizWord.word.length);
+    quizTyped = v;
+    renderQuizTiles();
+    if(v.length === quizWord.word.length){ checkAnswer(); }
+  });
+  document.getElementById("quizSpeak").addEventListener("click", function(){
+    if(quizWord) speak(quizWord.word, "en-US", 0.8);
+  });
+  document.getElementById("quizHint").addEventListener("click", function(){
+    if(!quizWord || quizLocked) return;
+    var pair = ALPHA.find(function(p){ return p[0] === quizWord.word[0].toUpperCase(); });
+    document.getElementById("quizFeedback").textContent =
+      "💡 Começa com \"" + quizWord.word[0].toUpperCase() + "\" (" + (pair ? pair[1] : "") + ")";
+    document.getElementById("quizFeedback").className = "quiz-feedback";
+  });
+  document.getElementById("quizSkip").addEventListener("click", function(){ newQuizRound(); });
+  document.getElementById("quizNext").addEventListener("click", function(){ newQuizRound(); });
+  document.querySelector(".quiz-box").addEventListener("click", function(e){
+    if(!quizLocked) document.getElementById("quizInput").focus();
+  });
+
+  /* ---------- pronunciation ---------- */
+  var RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognitionSupported = !!RecognitionCtor;
+  var secureEnough = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  var pronUnit = "all";
+  var pronWord = null;
+  var pronListening = false;
+  var pronScore = {correct:0, seen:0};
+  var recognizer = null;
+
+  function normalizeSpeech(s){
+    return (s || "").toLowerCase().replace(/[^a-z\s]/g, "").trim();
+  }
+
+  function pronPool(){
+    return pronUnit === "all" ? WORDS.slice() : WORDS.filter(function(w){ return w.unit === pronUnit; });
+  }
+
+  function newPronRound(){
+    var pool = pronPool();
+    pronWord = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    document.getElementById("pronHeard").innerHTML = "";
+    document.getElementById("pronState").textContent = "toque no microfone e fale a palavra";
+    document.getElementById("pronNext").style.display = "none";
+    if(!pronWord){
+      document.getElementById("pronEmoji").textContent = "🐝";
+      document.getElementById("pronWord").textContent = "";
+      document.getElementById("pronMeta").textContent = "nenhuma palavra nesta unidade";
+      return;
+    }
+    document.getElementById("pronEmoji").textContent = pronWord.emoji;
+    document.getElementById("pronWord").textContent = pronWord.word;
+    document.getElementById("pronMeta").textContent = "Favo " + pronWord.unit + " · " + UNITS[pronWord.unit-1].label;
+  }
+
+  function setupRecognition(){
+    if(!recognitionSupported) return;
+    recognizer = new RecognitionCtor();
+    recognizer.lang = "en-US";
+    recognizer.maxAlternatives = 4;
+    recognizer.interimResults = false;
+
+    recognizer.onstart = function(){
+      pronListening = true;
+      document.getElementById("pronMic").classList.add("listening");
+      document.getElementById("pronState").textContent = "🔴 ouvindo... fale agora";
+    };
+    recognizer.onend = function(){
+      pronListening = false;
+      document.getElementById("pronMic").classList.remove("listening");
+    };
+    recognizer.onerror = function(ev){
+      pronListening = false;
+      document.getElementById("pronMic").classList.remove("listening");
+      var msg = "Não consegui ouvir. Tenta de novo.";
+      if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        msg = "O navegador bloqueou o microfone. Permita o acesso ao microfone para este site e tente de novo.";
+      } else if(ev.error === "no-speech"){
+        msg = "Não ouvi nada. Toque no microfone e fale bem perto.";
+      }
+      document.getElementById("pronState").textContent = msg;
+    };
+    recognizer.onresult = function(ev){
+      if(!pronWord) return;
+      var alts = [];
+      for(var i=0;i<ev.results[0].length;i++){ alts.push(normalizeSpeech(ev.results[0][i].transcript)); }
+      var target = normalizeSpeech(pronWord.word);
+      var heard = alts[0] || "";
+      var ok = alts.some(function(a){
+        return a === target || (" " + a + " ").indexOf(" " + target + " ") !== -1;
+      });
+
+      pronScore.seen++;
+      var box = document.getElementById("pronHeard");
+      if(ok){
+        pronScore.correct++;
+        box.className = "heard-box ok";
+        box.innerHTML = "🎉 Muito bem! Você disse <b>\"" + heard + "\"</b> — igualzinho a <b>" + pronWord.word + "</b>.";
+        document.getElementById("pronState").textContent = "acertou a pronúncia!";
+        progress[pronWord.word] = progress[pronWord.word] || {};
+        progress[pronWord.word].pronounced = true;
+        saveProgress();
+      } else {
+        box.className = "heard-box no";
+        box.innerHTML = "Entendi <b>\"" + heard + "\"</b>, mas a palavra é <b>" + pronWord.word + "</b>. Ouça o modelo e tente de novo.";
+        document.getElementById("pronState").textContent = "quase lá — tenta mais uma vez";
+      }
+      document.getElementById("pronCorrect").textContent = pronScore.correct;
+      document.getElementById("pronSeen").textContent = pronScore.seen;
+      document.getElementById("pronNext").style.display = "inline-flex";
+    };
+  }
+
+  function startListening(){
+    if(!recognitionSupported || !pronWord || pronListening) return;
+    try{ recognizer.start(); }
+    catch(e){ /* already started */ }
+  }
+
+  document.getElementById("pronMic").addEventListener("click", startListening);
+  document.getElementById("pronListen").addEventListener("click", function(){
+    if(pronWord) speak(pronWord.word, "en-US", 0.75);
+  });
+  document.getElementById("pronSkip").addEventListener("click", newPronRound);
+  document.getElementById("pronNext").addEventListener("click", newPronRound);
+
+  buildUnitChips("pronUnitChips", function(id, el){
+    document.querySelectorAll("#pronUnitChips .chip").forEach(function(c){ c.classList.remove("active"); });
+    el.classList.add("active");
+    pronUnit = id; newPronRound();
+  });
+
+  if(recognitionSupported){
+    setupRecognition();
+  } else {
+    document.getElementById("pronBody").style.display = "none";
+    document.getElementById("pronUnsupported").style.display = "block";
+    document.getElementById("pronUnsupported").textContent =
+      "Este navegador não tem reconhecimento de voz disponível. Abra a Colmeia no Chrome, Edge ou Safari recente para usar a correção de pronúncia.";
+  }
+  if(recognitionSupported && !secureEnough){
+    document.getElementById("pronMic").disabled = true;
+    document.getElementById("pronState").textContent =
+      "O microfone só funciona quando a página está publicada em HTTPS (ou aberta em localhost).";
+  }
+
+  newPronRound();
+
+  /* ---------- init ---------- */
+  buildUnitChips("unitChips", function(id, el){
+    document.querySelectorAll("#unitChips .chip").forEach(function(c){ c.classList.remove("active"); });
+    el.classList.add("active");
+    deckUnit = id; deckIndex = 0; renderCard();
+  });
+  buildUnitChips("quizUnitChips", function(id, el){
+    document.querySelectorAll("#quizUnitChips .chip").forEach(function(c){ c.classList.remove("active"); });
+    el.classList.add("active");
+    quizUnit = id; newQuizRound();
+  });
+
+  buildHive();
+  buildAlpha();
+  refreshStats();
+  renderCard();
+  newQuizRound();
+
+  if(!canSpeak){
+    document.querySelectorAll("#speakWord, #spellWord, #quizSpeak, #pronListen").forEach(function(b){
+      b.title = "Áudio não disponível neste navegador — use as dicas de pronúncia escritas.";
+    });
+  }
+})();
+</script>
